@@ -250,15 +250,17 @@
     .f-card p { color: var(--muted); font-size: 16px; line-height: 1.6; }
 
     /* Pricing */
-    .price-card { max-width: 560px; margin: 0 auto; background: linear-gradient(165deg, #0d1628, #05080f); border: 1px solid rgba(var(--accent-rgb), 0.4); padding: 60px 48px; border-radius: 40px; text-align: center; box-shadow: 0 40px 80px rgba(0,0,0,0.6); position: relative; }
-    .price-card::after { content: "MEILLEUR CHOIX"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #000; font-size: 11px; font-weight: 900; padding: 6px 16px; border-radius: 100px; letter-spacing: 1px; animation: badge-float 4s ease-in-out infinite; }
-    @keyframes badge-float {
-      0%, 100% { transform: translate3d(-50%, 0, 0); box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.12); }
-      50% { transform: translate3d(-50%, -3px, 0); box-shadow: 0 12px 26px rgba(var(--accent-rgb), 0.22); }
-    }
+    .price-card { max-width: 760px; margin: 0 auto; background: linear-gradient(165deg, #0d1628, #05080f); border: 1px solid rgba(var(--accent-rgb), 0.4); padding: 60px 48px; border-radius: 40px; text-align: center; box-shadow: 0 40px 80px rgba(0,0,0,0.6); position: relative; }
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin: 28px 0 36px; }
+    .plans-grid[hidden] { display: none; }
+    .plan-option { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 22px; padding: 20px 12px; background: rgba(255,255,255,0.03); }
+    .plan-option h3 { font-size: 18px; margin-bottom: 12px; }
+    .plan-option .price-amount { font-size: clamp(28px, 8vw, 40px); letter-spacing: -1px; margin-bottom: 4px; }
+    .plan-option .price-amount span { font-size: 18px; }
     .price-amount { font-family: var(--font-heading); font-size: 72px; font-weight: 900; margin-bottom: 8px; letter-spacing: -3px; }
     .price-amount span { font-size: 24px; opacity: 0.5; font-weight: 700; }
     .price-sub { color: var(--muted); margin-bottom: 40px; font-weight: 600; font-size: 18px; }
+    .plan-option .price-sub { margin-bottom: 0; }
     
     /* Footer */
     footer { padding: 72px 0 max(48px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); text-align: center; }
@@ -294,7 +296,7 @@
     #flyer-mini:hover { transform: translate3d(0, -4px, 0) scale(1.07) rotate(-2deg); z-index: 95; }
     
     #flyer-mini img { 
-      width: 100%; display: block; border-radius: 11px;
+      width: 100%; max-height: 30svh; object-fit: contain; display: block; border-radius: 11px;
     }
     #open-vip-mini { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; border-radius: 11px; overflow: hidden; }
     #flyer-mini.show #open-vip-mini img { animation: promo-breathe 5s 0.8s ease-in-out infinite; }
@@ -360,7 +362,7 @@
     .modal-header { padding: 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
     .icon-close { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 50%; width: 40px; height: 40px; color: #fff; cursor: pointer; display: grid; place-items: center; transition: transform 0.35s var(--ease-spring), background-color 0.3s ease, border-color 0.3s ease; }
     .icon-close:hover { transform: rotate(90deg) scale(1.06); background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.16); }
-    .promo-image { width: 100%; display: block; border-bottom: 1px solid var(--border); }
+    .promo-image { width: 100%; max-height: max(240px, calc(100svh - 168px)); object-fit: contain; display: block; border-bottom: 1px solid var(--border); }
     iframe { width: 100%; height: min(550px, 72svh); border: none; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -381,7 +383,7 @@
   <aside id="flyer-mini" aria-label="Offre VIP" aria-hidden="true">
     <button class="close-mini" id="close-mini" aria-label="Masquer l’offre VIP">&times;</button>
     <button id="open-vip-mini" aria-label="Voir l’offre VIP">
-      <img src="vipjuin.jpeg" alt="Aperçu de l’offre VIP">
+      <img src="https://ladministrateur.choloto.com/api/vip-popup" onerror="this.onerror=null;this.src='vipjuin.jpeg'" alt="Aperçu de l’offre VIP">
     </button>
   </aside>
 
@@ -498,8 +500,8 @@
     <section id="membership">
       <div class="price-card reveal">
         <h2 data-t="mem_title" style="font-family:var(--font-heading); font-size:32px; margin-bottom:16px;">Abonnement Premium</h2>
-        <div class="price-amount" id="val-p">2,500<span>.00</span></div>
-        <p class="price-sub" id="cur-p">Gourdes / mois</p>
+        <div id="plan-list" class="plans-grid" hidden></div>
+        <button id="sw-price" type="button" hidden style="background:none; border:none; color:var(--accent); font-weight:800; cursor:pointer; text-decoration:underline; font-size:13px; text-transform:uppercase; letter-spacing:1px; margin-bottom:32px;"></button>
         <ul style="text-align:left; margin-bottom:40px; color:var(--muted); font-size:16px; display:grid; gap:16px;">
           <li style="display:flex; gap:12px;"><span class="material-symbols-rounded" style="color:var(--accent);">check_circle</span> Prédictions quotidiennes illimitées</li>
           <li style="display:flex; gap:12px;"><span class="material-symbols-rounded" style="color:var(--accent);">check_circle</span> Accès complet au Tchala VIP</li>
@@ -508,7 +510,6 @@
         <div class="btn-snake" style="width:100%;">
           <a href="https://forms.gle/mx4JtppfeXHehGcAA" class="btn-pill" style="width:100%; height:60px; font-size:16px;">Activer mon accès VIP</a>
         </div>
-        <button id="sw-price" style="margin-top:24px; background:none; border:none; color:var(--accent); font-weight:800; cursor:pointer; text-decoration:underline; font-size:13px; text-transform:uppercase; letter-spacing:1px;">Passer en USD</button>
       </div>
     </section>
 
@@ -554,7 +555,7 @@
       <button id="close-vip" class="icon-close" aria-label="Fermer l’offre VIP" style="position: absolute; top: 16px; right: 16px; background: rgba(3,5,9,0.7); z-index: 10; backdrop-filter: blur(8px);">
         <span class="material-symbols-rounded" style="font-size: 20px;">close</span>
       </button>
-      <img src="vipjuin.jpeg" alt="Offre VIP CHOLOTO" class="promo-image">
+      <img src="https://ladministrateur.choloto.com/api/vip-popup" onerror="this.onerror=null;this.src='vipjuin.jpeg'" alt="Offre VIP CHOLOTO" class="promo-image">
       <div style="padding: 32px; text-align: center; background: linear-gradient(to bottom, var(--surface), #030509);">
         <div class="btn-snake" style="width:100%;">
           <a href="https://forms.gle/mx4JtppfeXHehGcAA" class="btn-pill" style="width: 100%; height: 56px; font-size: 16px;">S'inscrire</a>
@@ -570,14 +571,108 @@
       en: { nav_features: "Features", nav_membership: "Pricing", nav_contact: "Contact", hero_title: "Optimize your odds.", hero_desc: "Access official results, algorithmic predictions and exclusive tools in a lightning-fast interface.", f_results_title: "Key Features", f_results_desc: "Everything you need to master your games.", mem_title: "Premium Membership" }
     };
 
+    let pricingPlans = [];
+    let displayCurrency = Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/Port-au-Prince' ? 'HTG' : 'USD';
+    let currencyChosenManually = false;
+    function renderPlans() {
+      const container = document.getElementById('plan-list');
+      const switchButton = document.getElementById('sw-price');
+      container.replaceChildren();
+      const language = document.documentElement.lang;
+      for (const plan of pricingPlans) {
+        const amountMinor = displayCurrency === 'HTG' ? plan.amountHtgMinor : plan.amountUsdMinor;
+        if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) continue;
+        const card = document.createElement('div');
+        card.className = 'plan-option';
+        const title = document.createElement('h3');
+        title.textContent = plan.name;
+        const amount = document.createElement('div');
+        amount.className = 'price-amount';
+        const number = document.createTextNode(new Intl.NumberFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(amountMinor / 100) + ' ');
+        const currency = document.createElement('span');
+        currency.textContent = displayCurrency;
+        amount.append(number, currency);
+        const duration = document.createElement('p');
+        duration.className = 'price-sub';
+        duration.textContent = language === 'en'
+          ? `${plan.months} ${plan.months === 1 ? 'month' : 'months'}`
+          : language === 'ht' ? `${plan.months} mwa` : `${plan.months} mois`;
+        card.append(title, amount, duration);
+        container.append(card);
+      }
+      container.hidden = container.childElementCount === 0;
+      switchButton.hidden = pricingPlans.length === 0;
+      const otherCurrency = displayCurrency === 'HTG' ? 'USD' : 'HTG';
+      switchButton.textContent = language === 'en' ? `Show ${otherCurrency}`
+        : language === 'ht' ? `Gade an ${otherCurrency}` : `Passer en ${otherCurrency}`;
+    }
+
     function setLang(l) {
       document.querySelectorAll('[data-t]').forEach(e => { const k = e.getAttribute('data-t'); if(translations[l][k]) e.textContent = translations[l][k]; });
       document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
       document.documentElement.lang = l;
       localStorage.setItem('choloto-lang', l);
+      renderPlans();
     }
     document.querySelectorAll('.lang-toggle button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
     setLang(localStorage.getItem('choloto-lang') || 'fr');
+    document.getElementById('sw-price').onclick = () => {
+      currencyChosenManually = true;
+      displayCurrency = displayCurrency === 'HTG' ? 'USD' : 'HTG';
+      renderPlans();
+    };
+    fetch('https://ladministrateur.choloto.com/api/country', { cache: 'no-store' })
+      .then(response => response.ok ? response.json() : null)
+      .then(location => {
+        if (!currencyChosenManually && /^[A-Z]{2}$/.test(location?.country ?? '')) {
+          displayCurrency = location.country === 'HT' ? 'HTG' : 'USD';
+          renderPlans();
+        }
+      })
+      .catch(() => {});
+    async function loadPlans(url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) throw new Error('Pricing unavailable');
+        const { plans } = await response.json();
+        if (!Array.isArray(plans)) throw new Error('Invalid pricing');
+        return plans.filter(plan =>
+          typeof plan?.name === 'string' && plan.name.trim() &&
+          Number.isSafeInteger(plan.amountHtgMinor) && plan.amountHtgMinor > 0 &&
+          Number.isSafeInteger(plan.amountUsdMinor) && plan.amountUsdMinor > 0 &&
+          Number.isInteger(plan.months) && plan.months > 0 && plan.months <= 36);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    let syncing = false;
+    let receivedLivePlans = false;
+    async function refreshPlans() {
+      if (syncing || document.hidden) return;
+      syncing = true;
+      try {
+        pricingPlans = await loadPlans('https://ladministrateur.choloto.com/api/pricing');
+        receivedLivePlans = true;
+        renderPlans();
+      } catch {
+        // An authoritative empty list must never be replaced by an older offer.
+        if (!receivedLivePlans) {
+          pricingPlans = await loadPlans('pricing.json').catch(() => pricingPlans);
+          renderPlans();
+        }
+      } finally {
+        syncing = false;
+      }
+    }
+    refreshPlans();
+    document.addEventListener('visibilitychange', refreshPlans);
+    window.addEventListener('online', refreshPlans);
+    window.setInterval(refreshPlans, 60000);
 
     const navbar = document.getElementById('navbar');
     const btt = document.getElementById('btt');
@@ -605,13 +700,6 @@
     openMenuButton.onclick = () => setMenu(true);
     closeMenuButton.onclick = () => setMenu(false);
     document.querySelectorAll('#mobile-overlay a').forEach(a => a.onclick = () => setMenu(false, false));
-
-    document.getElementById('sw-price').onclick = function() {
-      const isGds = this.textContent.includes('USD');
-      document.getElementById('val-p').innerHTML = isGds ? '60<span>.00</span>' : '2,500<span>.00</span>';
-      document.getElementById('cur-p').textContent = isGds ? 'USD / month' : 'Gourdes / mois';
-      this.textContent = isGds ? 'Passer en Gourdes' : 'Passer en USD';
-    };
 
     const betaModal = document.getElementById('m-beta');
     const vipModal = document.getElementById('m-vip');
