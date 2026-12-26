@@ -12,6 +12,8 @@ Si le service ne répond pas à l’ouverture, le site essaie `pricing.json`. Un
 
 Le pop-up et la miniature chargent le même visuel depuis `https://ladministrateur.choloto.com/api/vip-popup`. Dans **Paramètres → Pop-up de choloto.com**, choisir une image et la publier. Le fichier `vipjuin.jpeg` reste disponible en secours.
 
+L’interrupteur de ce panneau pilote les deux affichages sans effacer l’image. La page vérifie `/api/vip-popup?settings` au chargement, au retour sur l’onglet, à la reconnexion et toutes les 60 secondes lorsqu’elle est visible. Elle attend la première confirmation d’activation avant de charger le visuel. Une désactivation ferme aussi le pop-up VIP déjà ouvert.
+
 ## Publication
 
 GitHub Pages utilise GitHub Actions sur `main`. Le workflow déploie les fichiers publics, le domaine personnalisé et les deux fichiers publicitaires. Les fonctions du dashboard sont déployées séparément sur Cloudflare Pages.

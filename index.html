@@ -273,6 +273,7 @@
     #btt:hover { background: var(--accent); color: #030509; transform: translate3d(0, -3px, 0) scale(1.06); }
 
     /* Floating Flyer Miniature */
+    #m-vip[hidden], #flyer-mini[hidden] { display: none; }
     #flyer-mini {
       position: fixed; bottom: 100px; right: 32px; width: 84px; height: auto;
       z-index: 85; border-radius: 14px; overflow: hidden;
@@ -380,10 +381,10 @@
   <button id="btt" aria-label="Retour en haut"><span class="material-symbols-rounded">arrow_upward</span></button>
 
   <!-- Flyer Miniature Flottant -->
-  <aside id="flyer-mini" aria-label="Offre VIP" aria-hidden="true">
+  <aside id="flyer-mini" aria-label="Offre VIP" aria-hidden="true" hidden>
     <button class="close-mini" id="close-mini" aria-label="Masquer l’offre VIP">&times;</button>
     <button id="open-vip-mini" aria-label="Voir l’offre VIP">
-      <img src="https://ladministrateur.choloto.com/api/vip-popup" onerror="this.onerror=null;this.src='vipjuin.jpeg'" alt="Aperçu de l’offre VIP">
+      <img alt="Aperçu de l’offre VIP">
     </button>
   </aside>
 
@@ -550,12 +551,12 @@
   </div>
 
   <!-- Popup Promo VIP -->
-  <div class="modal" id="m-vip" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Offre VIP CHOLOTO">
+  <div class="modal" id="m-vip" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Offre VIP CHOLOTO" hidden>
     <div class="modal-box" tabindex="-1" style="max-width: 420px; padding: 0; position: relative; border-color: rgba(var(--accent-rgb), 0.3);">
       <button id="close-vip" class="icon-close" aria-label="Fermer l’offre VIP" style="position: absolute; top: 16px; right: 16px; background: rgba(3,5,9,0.7); z-index: 10; backdrop-filter: blur(8px);">
         <span class="material-symbols-rounded" style="font-size: 20px;">close</span>
       </button>
-      <img src="https://ladministrateur.choloto.com/api/vip-popup" onerror="this.onerror=null;this.src='vipjuin.jpeg'" alt="Offre VIP CHOLOTO" class="promo-image">
+      <img alt="Offre VIP CHOLOTO" class="promo-image">
       <div style="padding: 32px; text-align: center; background: linear-gradient(to bottom, var(--surface), #030509);">
         <div class="btn-snake" style="width:100%;">
           <a href="https://forms.gle/mx4JtppfeXHehGcAA" class="btn-pill" style="width: 100%; height: 56px; font-size: 16px;">S'inscrire</a>
@@ -740,13 +741,14 @@
       };
     });
 
-    // Open the VIP promotion automatically, as part of the intended experience.
-    window.setTimeout(() => openModal(vipModal), 4000);
-
-    // Logic for Miniature Flyer
+    // Keep both promotion surfaces hidden until the dashboard confirms the setting.
+    const promoUrl = 'https://ladministrateur.choloto.com/api/vip-popup';
     const flyerMini = document.getElementById('flyer-mini');
     const closeMini = document.getElementById('close-mini');
     const openVipMini = document.getElementById('open-vip-mini');
+    const promoStart = performance.now();
+    let promoEnabled = null;
+    let promoTimer, miniTimer;
 
     const wasPromoDismissed = () => {
       try { return sessionStorage.getItem('choloto-promo-dismissed') === 'true'; }
@@ -754,28 +756,84 @@
     };
 
     const showFlyer = () => {
-      if (wasPromoDismissed()) return;
+      if (!promoEnabled || wasPromoDismissed()) return;
       flyerMini.classList.add('show');
       flyerMini.setAttribute('aria-hidden', 'false');
     };
 
-    const promoTimer = window.setTimeout(showFlyer, 7000);
     const revealPromoOnScroll = () => {
       if (window.scrollY <= 520) return;
       showFlyer();
       window.removeEventListener('scroll', revealPromoOnScroll);
     };
-    window.addEventListener('scroll', revealPromoOnScroll, { passive: true });
-
-    openVipMini.onclick = (event) => openModal(vipModal, event.currentTarget);
-
-    closeMini.onclick = (e) => {
-      e.stopPropagation();
-      window.clearTimeout(promoTimer);
+    function hideFlyer() {
+      window.clearTimeout(miniTimer);
+      window.removeEventListener('scroll', revealPromoOnScroll);
       flyerMini.classList.remove('show');
       flyerMini.setAttribute('aria-hidden', 'true');
+    }
+
+    openVipMini.onclick = (event) => {
+      if (promoEnabled) openModal(vipModal, event.currentTarget);
+    };
+    closeMini.onclick = (e) => {
+      e.stopPropagation();
+      hideFlyer();
       try { sessionStorage.setItem('choloto-promo-dismissed', 'true'); } catch (_) {}
     };
+
+    function setPromoEnabled(enabled) {
+      if (enabled === promoEnabled) return;
+      const initial = promoEnabled === null;
+      const elapsed = initial ? performance.now() - promoStart : 0;
+      promoEnabled = enabled;
+      if (!enabled) {
+        window.clearTimeout(promoTimer);
+        hideFlyer();
+        if (activeModal === vipModal) closeModal(vipModal);
+        vipModal.hidden = flyerMini.hidden = true;
+        return;
+      }
+      // The artwork may have changed while the popup was off.
+      const imageUrl = initial ? promoUrl : promoUrl + '?v=' + Date.now();
+      for (const image of [vipModal.querySelector('img'), openVipMini.querySelector('img')]) {
+        image.onerror = () => {
+          image.onerror = null;
+          image.src = 'vipjuin.jpeg';
+        };
+        image.src = imageUrl;
+      }
+      vipModal.hidden = flyerMini.hidden = false;
+      promoTimer = window.setTimeout(() => {
+        if (promoEnabled && !activeModal) openModal(vipModal);
+      }, Math.max(0, 4000 - elapsed));
+      miniTimer = window.setTimeout(showFlyer, Math.max(0, 7000 - elapsed));
+      window.addEventListener('scroll', revealPromoOnScroll, { passive: true });
+      revealPromoOnScroll();
+    }
+
+    let checkingPromo = false;
+    async function refreshPromo() {
+      if (checkingPromo || document.hidden) return;
+      checkingPromo = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(promoUrl + '?settings', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) return;
+        const settings = await response.json();
+        if (typeof settings?.enabled === 'boolean') setPromoEnabled(settings.enabled);
+      } catch {
+        // Keep the last confirmed state. A new page starts hidden.
+      } finally {
+        clearTimeout(timeout);
+        checkingPromo = false;
+      }
+    }
+    refreshPromo();
+    document.addEventListener('visibilitychange', refreshPromo);
+    window.addEventListener('online', refreshPromo);
+    window.setInterval(refreshPromo, 60000);
 
     document.getElementById('year').textContent = new Date().getFullYear();
 
